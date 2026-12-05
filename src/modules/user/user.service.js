@@ -26,12 +26,12 @@ export const getUsers = async (req,res)=>{
         limit = Math.min(100,parseInt(req.query.limit) || 10 )
     }else{
         page = 1;
-        limit = 0;
+        limit = 10;
     }
 
     const [users,total] =await Promise.all([
     User.find(usersfilter).sort({createdAt:-1}).skip((page-1)*limit).limit(limit),
-        User.countDocuments()
+        User.countDocuments(usersfilter)
     ]) 
 
     res.status(200).json({success:true,message:"users"
@@ -55,7 +55,7 @@ export const updateUser = async (req,res)=>{
         throw new AppError("cannot edit admin account",400);
     }
     const updatedUser =await User.findByIdAndUpdate(req.params.id,req.body,{new:true , runValidators:true})
-    res.status(201).json({success:true,message:"user updated successfully"
+    res.status(200).json({success:true,message:"user updated successfully"
         ,updatedUser
     })
 }
@@ -70,7 +70,7 @@ export const updateUserSatus = async (req,res)=>{
         throw new AppError("cannot edit your self or admin account",400);
     }
     const updatedUser=await User.findByIdAndUpdate(req.params.id,{isActive},{new:true, runValidators: true});
-    res.status(201).json({
+    res.status(200).json({
         success: true,
         message:"updated successflly",
         data:{id:updatedUser._id,isActive:updatedUser.isActive}
