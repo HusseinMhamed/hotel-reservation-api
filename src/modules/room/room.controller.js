@@ -2,7 +2,7 @@ import { Router } from "express";
 import * as roomServices from './room.service.js';
 import { asyncHandler } from "../../util/asyncHandler.js";
 import { validator } from "../../middleware/globaValidator.js";
-import { createRoomSchema , updateRoomSchema, roomIdSchema } from "../../validators/roomValidator.js";
+import { createRoomSchema , updateRoomSchema, roomIdSchema,availabilityQuerySchema } from "../../validators/roomValidator.js";
 import { allowTo } from "../../middleware/allowTo.js";
 import { verifyJWT } from "../../middleware/verifyJWT.js";
 export const roomRouter = Router();
