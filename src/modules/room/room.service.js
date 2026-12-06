@@ -65,3 +65,21 @@ export const deleteRoom = async(req,res)=>{
     }
     res.status(204).send({success:true,message:"room deleted successfully"});
 }
+
+export const getAvailableRooms = async(req,res)=>{
+    let {checkInDate,checkOutDate,capacity ,limit , page } = req.query;
+    const roomFilter = {status:'active'};
+    if(capacity){
+        roomFilter.capacity = {$gte:Number(capacity)};
+    }
+    limit = Math.min(Number(limit) || 10 ,100);
+    page = Math.max(Number(page)||1,1);
+    const [foundRooms,total] =await Promise.all([roomModel.find({...roomFilter}).skip((page-1)*limit).limit(limit).lean(),
+        roomModel.countDocuments(roomFilter)
+    ])
+    res.status(200).json({success:true,data:{rooms:foundRooms
+        ,pagination:{
+            limit,page,allpages: Math.ceil(total / limit)
+        }
+    }})
+}

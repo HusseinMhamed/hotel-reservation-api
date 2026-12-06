@@ -9,7 +9,7 @@ export const roomRouter = Router();
 
 roomRouter.post('/',verifyJWT,allowTo('admin','manager'),validator({body:createRoomSchema}),asyncHandler(roomServices.createRoom))
 roomRouter.get('/',verifyJWT,allowTo('admin','manager','receptionist'),asyncHandler(roomServices.getRooms));
+roomRouter.get('/availability', verifyJWT, allowTo('admin', 'manager', 'receptionist'), validator({ query: availabilityQuerySchema }), asyncHandler(roomServices.getAvailableRooms))
 roomRouter.get('/:id',verifyJWT,allowTo('admin','manager','receptionist'),validator({params:roomIdSchema}),asyncHandler(roomServices.getRoomById));
 roomRouter.patch('/:id',verifyJWT,allowTo('admin','manager'),validator({params:roomIdSchema,body:updateRoomSchema}),asyncHandler(roomServices.updateRoom));
 roomRouter.delete('/:id',verifyJWT,allowTo('admin'),validator({params:roomIdSchema}),asyncHandler(roomServices.deleteRoom));
-

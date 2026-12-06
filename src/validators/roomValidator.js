@@ -23,3 +23,12 @@ export const updateRoomSchema = Joi.object({
 export const roomIdSchema = Joi.object({
     id: objectId.required()
 })
+
+export const availabilityQuerySchema = Joi.object({
+    checkInDate: Joi.date().iso().min('now').required(),
+    checkOutDate: Joi.date().iso().greater(Joi.ref('checkInDate')).required(),
+    capacity: Joi.number().integer(),
+    page: Joi.number().integer().min(1).default(1),
+    limit: Joi.number().integer().min(1).max(100).default(10)
+})
+
