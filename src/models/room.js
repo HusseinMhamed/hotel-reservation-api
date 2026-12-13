@@ -28,7 +28,7 @@ const roomSchema = mongoose.Schema({
         }
     },nightlyRate:{
         type:Number,
-        required:[true , "nightly is required"],
+        required:[true , "nightlyRate is required"],
         min:[1,"nightlyRate must be >=1"],
         validate:{
             validator: Number.isInteger,
