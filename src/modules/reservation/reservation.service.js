@@ -118,13 +118,10 @@ export const updateReservation = async (req,res,next)=>{
     const roomChanged = roomId && !new mongoose.Types.ObjectId(roomId).equals(foundReservation.roomId);
     const newcheckInDate = checkInDate ? new Date(checkInDate) : foundReservation.checkInDate;
     const newcheckOutDate = checkOutDate ? new Date(checkOutDate): foundReservation.checkOutDate 
-    const dateChanged = (newcheckInDate && !newcheckInDate.getTime().equals(foundReservation.checkInDate.getTime())) ||
-                         (newcheckOutDate && !newcheckOutDate.getTime().equals(foundReservation.checkOutDate.getTime()));
+    const dateChanged = (newcheckInDate.getTime()!==foundReservation.checkInDate.getTime()) ||
+                         (newcheckOutDate.getTime()!==foundReservation.checkOutDate.getTime());
     
     roomId = roomId || foundReservation.roomId;
-    checkInDate = checkInDate ? new Date(checkInDate) : foundReservation.checkInDate;
-    checkOutDate = checkOutDate ? new Date(checkOutDate) : foundReservation.checkOutDate;
-
     let conflict =null ;
     const foundRoom =await roomModel.findById(roomId);
     if(!foundRoom){
@@ -134,8 +131,8 @@ export const updateReservation = async (req,res,next)=>{
         conflict = await resModel.findOne({
             _id :{$ne:id},
             roomId,
-            checkInDate:{$lt:checkOutDate},
-            checkOutDate:{$gt:checkInDate}
+            checkInDate:{$lt:newcheckOutDate},
+            checkOutDate:{$gt:newcheckInDate}
         })
     }
     if(conflict){
@@ -145,15 +142,15 @@ export const updateReservation = async (req,res,next)=>{
     if(numberOfGuests > foundRoom.capacity){
         throw new AppError ('Number of guests is greater than room capacity',400);
     }
-    if(checkOutDate<checkInDate){
+    if(newcheckOutDate<newcheckInDate){
         throw new AppError("check out date must be greater than check in date",400);
     }
 
-    const nights = Math.round((checkOutDate-checkInDate) / (1000*60*60*24));
+    const nights = Math.round((newcheckOutDate-newcheckInDate) / (1000*60*60*24));
     const totalAmount = foundRoom.nightlyRate * nights;
     Object.assign(foundReservation , 
-        {checkInDate,
-        checkOutDate,
+        {checkInDate:newcheckInDate,
+        checkOutDate:newcheckOutDate,
         roomId,
         numberOfGuests,
         nightlyRateSnapshot: foundRoom.nightlyRate,
