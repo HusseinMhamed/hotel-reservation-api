@@ -16,7 +16,7 @@ export const validator = (schema)=>{
                         message:element.message})
                 });
             }else{
-                req[key]=value;
+                Object.assign(req[key],value);
             }
         }
 

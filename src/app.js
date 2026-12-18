@@ -16,4 +16,7 @@ export const bootstrab =async (app,express)=>{
     app.use('/api/v1/rooms',roomRouter);
     app.use('/api/v1/guests',guestRouter);
     app.use(globalErrorHandler)
+    app.use((req,res)=>{
+        return res.status(404).json({message:"Route or method not found"});
+    })
 }

@@ -8,8 +8,9 @@ export const createUser=async(req,res)=>{
         throw new AppError("user already exist",409);
     }
     const newUser=await User.create({name,email,role,passwordHash:password});
-    
-    return res.status(201).json({success: true, message: "user created", data: newUser})
+    const userResponse = newUser.toObject();
+    delete userResponse.passwordHash;
+    return res.status(201).json({success: true, message: "user created", data: userResponse})
 }
 
 export const getUsers = async (req,res)=>{
@@ -73,6 +74,6 @@ export const updateUserSatus = async (req,res)=>{
     res.status(200).json({
         success: true,
         message:"updated successflly",
-        data:{id:updatedUser._id,isActive:updatedUser.isActive}
+        data:{id:updatedUser._id,isActive:updatedUser.isActive, userInfo: updatedUser}
     })
 }

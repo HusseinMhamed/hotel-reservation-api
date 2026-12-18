@@ -20,5 +20,5 @@ export const userIdParamSchema = Joi.object({
 })
 
 export const updateStatusSchema = Joi.object({
-    isActive: Joi.boolean()
+    isActive: Joi.boolean().required()
 })
