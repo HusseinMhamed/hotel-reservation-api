@@ -118,9 +118,13 @@ export const getReservationById = async (req,res)=>{
 }
 
 export const updateReservation = async (req,res,next)=>{
+    const session = await mongoose.startSession();
+    try{
+
+    session.startTransaction()
     const {id} = req.params;
     let {checkInDate,checkOutDate,roomId,numberOfGuests} = req.body;
-     const foundReservation = await resModel.findById(id);
+     const foundReservation = await resModel.findById(id).session(session);
     if(!foundReservation){
         throw new AppError("Reservation not found",404);
     }
@@ -135,7 +139,7 @@ export const updateReservation = async (req,res,next)=>{
     
     roomId = roomId || foundReservation.roomId;
     let conflict =null ;
-    const foundRoom =await roomModel.findById(roomId);
+    const foundRoom =await roomModel.findById(roomId).session(session);
     if(!foundRoom){
         throw new AppError("Room not found",404);
     }
@@ -145,7 +149,7 @@ export const updateReservation = async (req,res,next)=>{
             roomId,
             checkInDate:{$lt:newcheckOutDate},
             checkOutDate:{$gt:newcheckInDate}
-        })
+        }).session(session);
     }
     if(conflict){
        throw new AppError("Room is not avaliable for the selected dates",409);
@@ -169,11 +173,17 @@ export const updateReservation = async (req,res,next)=>{
         totalAmount}
     );
 
-    await foundReservation.save();
-
+    await foundReservation.save({session});
+    await session.commitTransaction()
     res.status(200).json({success:true,
         message:"reservation updated successfully",
         data:foundReservation});
+}catch(err){
+    await session.abortTransaction();
+    throw err;
+}finally{
+    await session.endSession()
+}
 }
 
 export const checkInReservation = async (req , res)=>{
