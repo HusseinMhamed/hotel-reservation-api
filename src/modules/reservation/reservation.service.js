@@ -4,13 +4,17 @@ import {AppError} from '../../util/AppError.js'
 import { roomModel } from "../../models/room.js";
 import mongoose from "mongoose";
 export const createReservation = async (req ,res)=>{
+    const session = await mongoose.startSession();
+    try{
+
+    session.startTransaction();
     let {numberOfGuests , checkOutDate , checkInDate , roomId , guestId} = req.body;
-    const foundGuest =await guestModel.findById(guestId);
+    const foundGuest =await guestModel.findById(guestId).session(session);
     if(!foundGuest){
         throw new AppError("Guest not found",404);
     }
 
-    const foundRoom =await roomModel.findById(roomId).lean();
+    const foundRoom =await roomModel.findById(roomId).session(session).lean();
     if(!foundRoom){
         throw new AppError("Room not found",404);
     }
@@ -24,22 +28,30 @@ export const createReservation = async (req ,res)=>{
         status:{$in:['confirmed', 'checked_in']},
         checkInDate:{$lt:checkOutDate},
         checkOutDate:{$gt:checkInDate},
-    })
+    }).session(session);
     if(conflictRooms){
         throw new AppError("Room is not available for the selected dated",409);
     }
     const nights = Math.round((checkOutDate - checkInDate) /(1000*60*60*24));
     const totalAmount = foundRoom.nightlyRate * nights;
-    const reserved =await resModel.create({
+    const reserved =await resModel.create([{
     nightlyRateSnapshot: foundRoom.nightlyRate,
     guestId,roomId, checkInDate,checkOutDate,
     numberOfGuests,totalAmount,createdBy:req.user._id
-    })
+    }],{session});
+    await session.commitTransaction();
     res.status(201).json({
         success:true,
         message:"Reservation created",
         data: reserved
     });
+}catch(err){
+    await session.abortTransaction();
+    throw err;
+}
+finally{
+   await session.endSession();
+}
 }
 
 export const getReservations = async (req , res)=>{
