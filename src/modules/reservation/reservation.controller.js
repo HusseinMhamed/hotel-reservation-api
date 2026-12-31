@@ -5,11 +5,11 @@ import { asyncHandler } from '../../util/asyncHandler.js';
 import * as reservationServices from './reservation.service.js';
 import {createReservationSchema ,updateReservationSchema ,cancelReservationSchema,reservationIdSchema}from '../../validators/reservation.validator.js';
 import { Router } from 'express';
-
+import { paymentRouter } from '../payment/payment.controller.js';
 export const reservationRouter = Router();
 
 reservationRouter.use(verifyJWT);
-
+reservationRouter.use(paymentRouter);
 reservationRouter.post('/',allowTo('admin','receptionist'),validator({body:createReservationSchema}),asyncHandler(reservationServices.createReservation));
 reservationRouter.get('/',allowTo('admin','manager','receptionist'),asyncHandler(reservationServices.getReservations));
 reservationRouter.get('/:id',allowTo('admin','manager','receptionist'),validator({params:reservationIdSchema}),asyncHandler(reservationServices.getReservationById));
