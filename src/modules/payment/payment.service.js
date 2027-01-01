@@ -22,7 +22,7 @@ try{
     }
     const createdPayment = await paymentModel.create([{
         reference,method, amount , reservationId,
-        receivedBy:req.user._id,paidAt:Date.now
+        receivedBy:req.user._id,paidAt:Date.now()
     }],{session});
     await session.commitTransaction();
     res.status(201).json({

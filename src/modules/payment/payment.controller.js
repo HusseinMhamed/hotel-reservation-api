@@ -9,6 +9,6 @@ export const paymentRouter = Router();
 
 
 paymentRouter.post('/:id/payments',allowTo('admin','receptionist'),validator({params:paymentIdSchema,body:createPaymentSchema}),asyncHandler(paymentServices.createPayment));
-paymentRouter.get(':id/payments',allowTo('admin','manager'),validator({params:paymentIdSchema}),asyncHandler(paymentServices.getPayments));
+paymentRouter.get('/:id/payments',allowTo('admin','manager'),validator({params:paymentIdSchema}),asyncHandler(paymentServices.getPayments));
 
 

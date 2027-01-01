@@ -12,7 +12,7 @@ export const createReservationSchema = Joi.object({
 export const updateReservationSchema = Joi.object({
     roomId: objectId,
     checkInDate: Joi.date().iso().min('now'),
-    checkOutDate: Joi.date().iso().greater(Joi.ref('checkInDate')),
+    checkOutDate: Joi.date().iso(),
     numberOfGuests: Joi.number().integer().min(1),
 }).or('roomId','checkInDate','checkOutDate','numberOfGuests')
 

@@ -18,6 +18,9 @@ export const createReservation = async (req ,res)=>{
     if(!foundRoom){
         throw new AppError("Room not found",404);
     }
+    if(foundRoom.status!=='active'){
+        throw new AppError("the room is not available for reservation",400);
+    }
     if(numberOfGuests>foundRoom.capacity){
         throw new AppError("Number of guests exceeds room capacity",400);
     }
@@ -136,16 +139,19 @@ export const updateReservation = async (req,res,next)=>{
     const newcheckOutDate = checkOutDate ? new Date(checkOutDate): foundReservation.checkOutDate 
     const dateChanged = (newcheckInDate.getTime()!==foundReservation.checkInDate.getTime()) ||
                          (newcheckOutDate.getTime()!==foundReservation.checkOutDate.getTime());
-    
     roomId = roomId || foundReservation.roomId;
     let conflict =null ;
     const foundRoom =await roomModel.findById(roomId).session(session);
     if(!foundRoom){
         throw new AppError("Room not found",404);
     }
+    if(roomChanged && foundRoom.status!=="active"){
+        throw new AppError("the room is not available for update",400);
+    }
     if(roomChanged || dateChanged){
         conflict = await resModel.findOne({
             _id :{$ne:id},
+            status:{$in: ['confirmed','checked_in']},
             roomId,
             checkInDate:{$lt:newcheckOutDate},
             checkOutDate:{$gt:newcheckInDate}
@@ -158,7 +164,7 @@ export const updateReservation = async (req,res,next)=>{
     if(numberOfGuests > foundRoom.capacity){
         throw new AppError ('Number of guests is greater than room capacity',400);
     }
-    if(newcheckOutDate<newcheckInDate){
+    if(newcheckOutDate<=newcheckInDate){
         throw new AppError("check out date must be greater than check in date",400);
     }
 
@@ -195,7 +201,12 @@ export const checkInReservation = async (req , res)=>{
     if(foundReservation.status !== 'confirmed' ){
         throw new AppError("Only confirmed reservation can be checked in",400);
     }
+    if(foundReservation.checkInDate> Date.now()){
+        throw new AppError("you cannot enter before checkin date",400);
+    }
+
     foundReservation.status = 'checked_in';
+    foundReservation.checkedInAt = new Date();
     await foundReservation.save();
     res.status(200).json({
         success:true,
